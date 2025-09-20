@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Planner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            color: #334155;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            max-width: 960px;
+            width: 100%;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 1.5rem;
+        }
+        .header h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 0.5rem;
+        }
+        .header p {
+            color: #64748b;
+        }
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1a202c;
+            margin-bottom: 1rem;
+            border-left: 4px solid #4f46e5;
+            padding-left: 0.75rem;
+        }
+        .grid-container {
+            display: grid;
+            gap: 1.5rem;
+        }
+        .item-card {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            transition: all 0.2s ease-in-out;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .item-card:hover {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        .item-name {
+            font-weight: 500;
+            color: #334155;
+        }
+        .item-value {
+            font-weight: 600;
+            color: #1a202c;
+        }
+        .summary-card {
+            background-color: #e0e7ff;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.75rem;
+            color: #4f46e5;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+        }
+        @media (min-width: 768px) {
+            .grid-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+        }
+        .tooltip-text {
+            visibility: hidden;
+            background-color: #1e293b;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -75px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            width: 150px;
+        }
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+        .tooltip-text::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #1e293b transparent transparent transparent;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        input[type="number"]::-webkit-inner-spin-button, 
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .input-value {
+            border: 1px solid #cbd5e1;
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            text-align: right;
+            width: 100px;
+            font-weight: 600;
+            color: #1a202c;
+        }
+        .button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+        .button-primary {
+            background-color: #4f46e5;
+            color: white;
+        }
+        .button-primary:hover {
+            background-color: #4338ca;
+            transform: translateY(-1px);
+        }
+        .button-secondary {
+            background-color: #e2e8f0;
+            color: #334155;
+        }
+        .button-secondary:hover {
+            background-color: #cbd5e1;
+            transform: translateY(-1px);
+        }
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background-color: #1a202c;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            z-index: 1000;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+        .tip-card {
+            background-color: #f0f9ff;
+            border: 1px solid #c0e7ff;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #0c4a6e;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        
+        setLogLevel('debug');
+
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        const API_KEY = ""; // Provided by Canvas
+        const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent";
+
+        let db;
+        let auth;
+        let userId = null;
+        let isAuthReady = false;
+        let unsubscribe = null;
+
+        const incomeItems = ['partTimeJob', 'scholarships', 'otherIncome'];
+        const expenseItems = ['rent', 'groceries', 'utilities', 'transportation', 'books', 'personalSpending'];
+
+        const financialData = {
+            incomes: {
+                partTimeJob: 1160,
+                scholarships: 0,
+                otherIncome: 0
+            },
+            expenses: {
+                rent: 0,
+                groceries: 0,
+                utilities: 0,
+                transportation: 0,
+                books: 0,
+                personalSpending: 0
+            }
+        };
+
+        const elements = {};
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        document.body.appendChild(toast);
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function calculateAndRenderSummary() {
+            const totalIncome = Object.values(financialData.incomes).reduce((sum, val) => sum + val, 0);
+            const totalExpenses = Object.values(financialData.expenses).reduce((sum, val) => sum + val, 0);
+            const netIncome = totalIncome - totalExpenses;
+            elements.summary.textContent = `Net Income: $${netIncome}`;
+        }
+
+        function loadData(data) {
+            if (!data) return;
+            // Update UI with loaded data
+            for (const item of incomeItems) {
+                const value = data.incomes[item] || 0;
+                elements[item].value = value;
+                financialData.incomes[item] = value;
+            }
+            for (const item of expenseItems) {
+                const value = data.expenses[item] || 0;
+                elements[item].value = value;
+                financialData.expenses[item] = value;
+            }
+            calculateAndRenderSummary();
+        }
+
+        async function savePlanner() {
+            const docId = elements.docIdInput.value;
+            if (!docId) {
+                showToast("Please enter a document ID to save.");
+                return;
+            }
+
+            if (!isAuthReady) {
+                showToast("Authentication is not ready. Please wait and try again.");
+                return;
+            }
+
+            try {
+                const docRef = doc(db, `/artifacts/${appId}/public/data/planners/${docId}`);
+                await setDoc(docRef, financialData);
+                showToast("Planner saved successfully!");
+                document.getElementById('docIdDisplay').textContent = docId;
+                listenToPlannerUpdates(docId);
+            } catch (error) {
+                console.error("Error saving document: ", error);
+                showToast("Error saving planner. Check console for details.");
+            }
+        }
+
+        async function loadPlanner() {
+            const docId = elements.docIdInput.value;
+            if (!docId) {
+                showToast("Please enter a document ID to load.");
+                return;
+            }
+            
+            if (!isAuthReady) {
+                showToast("Authentication is not ready. Please wait and try again.");
+                return;
+            }
+
+            try {
+                const docRef = doc(db, `/artifacts/${appId}/public/data/planners/${docId}`);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    loadData(docSnap.data());
+                    showToast("Planner loaded successfully!");
+                    document.getElementById('docIdDisplay').textContent = docId;
+                    listenToPlannerUpdates(docId);
+                } else {
+                    showToast("No such planner found!");
+                }
+            } catch (error) {
+                console.error("Error loading document: ", error);
+                showToast("Error loading planner. Check console for details.");
+            }
+        }
+
+        function listenToPlannerUpdates(docId) {
+            if (unsubscribe) {
+                unsubscribe();
+            }
+            if (docId) {
+                const docRef = doc(db, `/artifacts/${appId}/public/data/planners/${docId}`);
+                unsubscribe = onSnapshot(docRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        loadData(docSnap.data());
+                        showToast("Planner updated in real-time!");
+                    } else {
+                        // Document no longer exists, clear the planner
+                        loadData({ incomes: {}, expenses: {} });
+                    }
+                }, (error) => {
+                    console.error("Error listening to document:", error);
+                });
+            }
+        }
+
+        function setupEventListeners() {
+            for (const item of [...incomeItems, ...expenseItems]) {
+                const input = elements[item];
+                input.addEventListener('input', (e) => {
+                    const value = parseFloat(e.target.value) || 0;
+                    if (incomeItems.includes(item)) {
+                        financialData.incomes[item] = value;
+                    } else {
+                        financialData.expenses[item] = value;
+                    }
+                    calculateAndRenderSummary();
+                });
+            }
+
+            elements.saveButton.addEventListener('click', savePlanner);
+            elements.loadButton.addEventListener('click', loadPlanner);
+            elements.getTipsButton.addEventListener('click', getBudgetingTips);
+        }
+
+        async function getBudgetingTips() {
+            elements.tipsOutput.textContent = "Analyzing your finances and generating tips...";
+            elements.getTipsButton.disabled = true;
+
+            const totalIncome = Object.values(financialData.incomes).reduce((sum, val) => sum + val, 0);
+            const totalExpenses = Object.values(financialData.expenses).reduce((sum, val) => sum + val, 0);
+            const netIncome = totalIncome - totalExpenses;
+
+            // Construct the prompt with the user's financial data
+            const userPrompt = `I am a student with a monthly income of $${totalIncome} and total expenses of $${totalExpenses}. My net income is $${netIncome}. I have the following specific incomes and expenses:
+            Incomes: ${JSON.stringify(financialData.incomes)}
+            Expenses: ${JSON.stringify(financialData.expenses)}
+            
+            Based on this information, please act as a friendly and helpful financial advisor. Provide a concise, actionable summary of my financial health. Suggest 3-5 specific, practical budgeting tips to improve my financial situation, focusing on a student's perspective. The tips should be simple and easy to follow. Format the tips as a bulleted list.`;
+
+            // Make the API call to Gemini
+            try {
+                const payload = {
+                    contents: [{ parts: [{ text: userPrompt }] }],
+                };
+
+                const response = await fetch(`${API_URL}?key=${API_KEY}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (text) {
+                    elements.tipsOutput.textContent = text;
+                } else {
+                    elements.tipsOutput.textContent = "Could not generate tips. Please try again later.";
+                    console.error("API response error:", result);
+                }
+            } catch (error) {
+                elements.tipsOutput.textContent = "An error occurred while fetching tips. Please check the console.";
+                console.error("Fetch error:", error);
+            } finally {
+                elements.getTipsButton.disabled = false;
+            }
+        }
+
+
+        function initializeFirebase() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        isAuthReady = true;
+                        console.log("User authenticated:", userId);
+                        document.getElementById('userIdDisplay').textContent = userId;
+                        
+                        // Listen to the initial document if present
+                        const initialDocId = elements.docIdInput.value;
+                        if (initialDocId) {
+                            listenToPlannerUpdates(initialDocId);
+                        }
+                    } else {
+                        console.log("No user authenticated. Signing in anonymously.");
+                        try {
+                            if (initialAuthToken) {
+                                await signInWithCustomToken(auth, initialAuthToken);
+                            } else {
+                                await signInAnonymously(auth);
+                            }
+                        } catch (error) {
+                            console.error("Firebase auth error:", error);
+                            showToast("Authentication failed. Check console for details.");
+                        }
+                    }
+                });
+
+            } catch (e) {
+                console.error("Firebase initialization error:", e);
+                showToast("Firebase initialization failed. Check console.");
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            elements.partTimeJob = document.getElementById('partTimeJob');
+            elements.scholarships = document.getElementById('scholarships');
+            elements.otherIncome = document.getElementById('otherIncome');
+            elements.rent = document.getElementById('rent');
+            elements.groceries = document.getElementById('groceries');
+            elements.utilities = document.getElementById('utilities');
+            elements.transportation = document.getElementById('transportation');
+            elements.books = document.getElementById('books');
+            elements.personalSpending = document.getElementById('personalSpending');
+            elements.summary = document.getElementById('summary');
+            elements.docIdInput = document.getElementById('docIdInput');
+            elements.saveButton = document.getElementById('saveButton');
+            elements.loadButton = document.getElementById('loadButton');
+            elements.getTipsButton = document.getElementById('getTipsButton');
+            elements.tipsOutput = document.getElementById('tipsOutput');
+            elements.userIdDisplay = document.getElementById('userIdDisplay');
+
+            // Generate a default unique ID for a new planner
+            elements.docIdInput.value = `planner-${Math.random().toString(36).substring(2, 8)}`;
+            
+            setupEventListeners();
+            calculateAndRenderSummary();
+            initializeFirebase();
+        });
+    </script>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Student Financial Planner</h1>
+        <p>Your guide to managing income and expenses.</p>
+    </div>
+
+    <!-- Sharing Section -->
+    <div class="sharing-section">
+        <h2 class="section-title">Share and Collaborate</h2>
+        <div class="flex flex-col md:flex-row items-center gap-4">
+            <input type="text" id="docIdInput" class="input-value flex-grow text-sm" placeholder="Enter document ID to load/save">
+            <div class="flex gap-2">
+                <button id="saveButton" class="button button-primary">Save Planner</button>
+                <button id="loadButton" class="button button-secondary">Load Planner</button>
+            </div>
+        </div>
+        <p class="mt-4 text-center text-sm font-medium text-gray-500">Document ID: <span class="font-bold" id="docIdDisplay"></span></p>
+        <p class="mt-1 text-center text-sm font-medium text-gray-500">Your User ID: <span class="font-bold" id="userIdDisplay">Loading...</span></p>
+    </div>
+
+    <!-- Monthly Income Section -->
+    <div class="income-section">
+        <h2 class="section-title">Monthly Income</h2>
+        <div class="grid-container">
+            <div class="item-card tooltip">
+                <span class="item-name">Part-Time Job</span>
+                <input type="number" id="partTimeJob" class="input-value" value="1160">
+                <span class="tooltip-text">Based on the Texas minimum wage of $7.25/hour for 40 hours/week.</span>
+            </div>
+            <div class="item-card">
+                <span class="item-name">Scholarships/Grants</span>
+                <input type="number" id="scholarships" class="input-value" value="0">
+            </div>
+            <div class="item-card">
+                <span class="item-name">Other Income</span>
+                <input type="number" id="otherIncome" class="input-value" value="0">
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Expenses Section -->
+    <div class="expenses-section">
+        <h2 class="section-title">Monthly Expenses</h2>
+        <div class="grid-container">
+            <div class="item-card">
+                <span class="item-name">Rent/Housing</span>
+                <input type="number" id="rent" class="input-value" value="0">
+            </div>
+            <div class="item-card">
+                <span class="item-name">Groceries</span>
+                <input type="number" id="groceries" class="input-value" value="0">
+            </div>
+            <div class="item-card">
+                <span class="item-name">Utilities</span>
+                <input type="number" id="utilities" class="input-value" value="0">
+            </div>
+            <div class="item-card">
+                <span class="item-name">Transportation</span>
+                <input type="number" id="transportation" class="input-value" value="0">
+            </div>
+            <div class="item-card">
+                <span class="item-name">Books/Supplies</span>
+                <input type="number" id="books" class="input-value" value="0">
+            </div>
+            <div class="item-card">
+                <span class="item-name">Personal Spending</span>
+                <input type="number" id="personalSpending" class="input-value" value="0">
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial Summary Section -->
+    <div class="summary-section">
+        <h2 class="section-title">Financial Summary</h2>
+        <div class="summary-card" id="summary">
+            Net Income: $1,160
+        </div>
+        <button id="getTipsButton" class="button button-primary w-full mt-4">✨ Get Budgeting Tips ✨</button>
+        <div id="tipsOutput" class="tip-card min-h-[100px] text-gray-600">
+            Click the button above to get personalized budgeting tips!
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
